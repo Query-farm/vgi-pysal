@@ -290,3 +290,15 @@ test/sql/*.test       DuckDB sqllogictest — the authoritative integration test
 MIT — see [LICENSE](LICENSE). Built on [PySAL](https://pysal.org) (libpysal,
 esda, spreg, mapclassify, inequality) and the
 [VGI](https://github.com/query-farm/vgi-python) framework.
+
+### Discover weight transforms
+
+```sql
+SELECT input_value, transform_code, description FROM pysal.main.weight_transforms ORDER BY input_value;
+SELECT n FROM pysal.weights_summary((SELECT geom FROM pysal.columbus()), transform := ' ROW ');
+```
+
+The lookup comes from the runtime's alias map. `r`/`row`, `b`/`binary`,
+`o`/`original`, `d` and `v` are accepted, ignoring case and surrounding whitespace.
+These normalization rules are preserved; the argument is not restricted to an
+exact, case-sensitive enum.

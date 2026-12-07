@@ -21,6 +21,7 @@ Two functions expose weights directly:
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Annotated, Any, ClassVar
 
@@ -28,6 +29,7 @@ import numpy as np
 import pyarrow as pa
 from libpysal import weights as lpw
 from vgi.arguments import Arg, TableInput
+from vgi.catalog import View
 from vgi.invocation import BindResponse
 from vgi.metadata import FunctionExample
 from vgi.table_buffering_function import TableBufferingParams
@@ -55,6 +57,51 @@ _TRANSFORMS = {
 }
 
 
+def weight_transforms_view() -> View:
+    """Publish every accepted transform alias from the runtime normalization map."""
+    descriptions = {
+        "O": "Original weights",
+        "B": "Binary weights",
+        "R": "Row-standardised weights (each nonempty row sums to one)",
+        "D": "Doubly-standardised weights (all weights sum to one)",
+        "V": "Variance-stabilising weights",
+    }
+    rows = ", ".join(f"('{alias}', '{code}', '{descriptions[code]}')" for alias, code in sorted(_TRANSFORMS.items()))
+    doc = (
+        "Accepted weight transform names and aliases, generated from the same map used by the worker. "
+        "Pass input_value to the transform argument. Matching ignores case and surrounding whitespace. "
+        "transform_code is the libpysal code after normalization. The default is r (row-standardised)."
+    )
+    return View(
+        name="weight_transforms",
+        definition=f"SELECT * FROM (VALUES {rows}) AS t(input_value, transform_code, description)",
+        comment="Weight transform codes and accepted aliases",
+        column_comments={
+            "input_value": "Accepted transform argument value; matching ignores case and surrounding whitespace.",
+            "transform_code": "Normalized libpysal transform code.",
+            "description": "How the transform changes the weights.",
+        },
+        tags={
+            "vgi.title": "Weight Transforms",
+            "vgi.category": "weights",
+            "vgi.doc_llm": doc,
+            "vgi.doc_md": doc,
+            "vgi.keywords": json.dumps(["weights", "transform", "aliases", "normalization"]),
+            "vgi.example_queries": json.dumps(
+                [
+                    {
+                        "description": "Discover transform names and their normalization",
+                        "sql": (
+                            "SELECT input_value, transform_code, description "
+                            "FROM pysal.main.weight_transforms ORDER BY input_value"
+                        ),
+                    }
+                ]
+            ),
+        },
+    )
+
+
 @dataclass(slots=True, frozen=True)
 class WeightsArgs:
     """Common spatial-weights construction arguments.
@@ -78,7 +125,16 @@ class WeightsArgs:
         str, Arg("kernel_function", default="triangular", doc="Kernel: triangular, uniform, quadratic, gaussian.")
     ]
     transform: Annotated[
-        str, Arg("transform", default="r", doc="Weights transform: r (row-standardised), b (binary), o, d, v.")
+        str,
+        Arg(
+            "transform",
+            default="r",
+            doc=(
+                "Weights transform from pysal.main.weight_transforms.input_value: r/row (row-standardised), "
+                "b/binary, o/original, d (doubly-standardised), v (variance-stabilising). "
+                "Matching ignores case and surrounding whitespace."
+            ),
+        ),
     ]
 
 

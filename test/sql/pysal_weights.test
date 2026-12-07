@@ -66,5 +66,22 @@ SELECT n FROM pysal.weights_summary((SELECT x, y FROM pysal.columbus()), w_type 
 ----
 49
 
+query TT
+SELECT input_value, transform_code FROM pysal.main.weight_transforms ORDER BY input_value;
+----
+b	B
+binary	B
+d	D
+o	O
+original	O
+r	R
+row	R
+v	V
+
+query I
+SELECT n FROM pysal.weights_summary((SELECT geom FROM pysal.columbus()), transform := ' ROW ');
+----
+49
+
 statement ok
 DETACH pysal;

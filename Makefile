@@ -49,7 +49,7 @@ lint:
 
 typecheck:
 	.venv/bin/mypy $(PKG_SOURCES)
-	.venv/bin/pydoclint $(PKG_SOURCES)
+	uvx --python $(CURDIR)/.venv/bin/python pydoclint $(PKG_SOURCES)
 
 check: lint typecheck pytest
 
