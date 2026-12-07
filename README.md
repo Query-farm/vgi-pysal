@@ -121,6 +121,18 @@ ORDER BY income_quintile;
 make check   # everything CI runs: lint, unit tests, SQL tests, metadata lint
 ```
 
+## Discover weight transforms
+
+```sql
+SELECT input_value, transform_code, description FROM pysal.main.weight_transforms ORDER BY input_value;
+SELECT n FROM pysal.weights_summary((SELECT geom FROM pysal.columbus()), transform := ' ROW ');
+```
+
+The lookup comes from the runtime's alias map. `r`/`row`, `b`/`binary`,
+`o`/`original`, `d` and `v` are accepted, ignoring case and surrounding whitespace.
+These normalization rules are preserved; the argument is not restricted to an
+exact, case-sensitive enum.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Written by [Query.Farm](https://query.farm).

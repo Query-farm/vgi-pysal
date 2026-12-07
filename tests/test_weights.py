@@ -88,3 +88,12 @@ class TestValidation:
     def test_validate_weights_args_rejects_bad_knn(self) -> None:
         with pytest.raises(ValueError, match="k >= 1"):
             validate_weights_args(_args(w_type="knn", k=0))
+
+
+@pytest.mark.parametrize(
+    "value, code",
+    [("r", "R"), ("row", "R"), ("b", "B"), ("binary", "B"), ("o", "O"), ("original", "O"), ("d", "D"), ("v", "V")],
+)
+def test_transform_alias_compatibility(value: str, code: str) -> None:
+    assert normalise_transform(" \t" + value.upper() + "\n") == code
+    assert build_weights(COLUMBUS, _args(transform=" " + value.upper() + " ")).transform == code

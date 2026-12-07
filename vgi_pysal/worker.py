@@ -30,7 +30,7 @@ from vgi_pysal.examples import AGENT_TEST_TASKS, SCHEMA_EXAMPLE_QUERIES
 from vgi_pysal.inequality import INEQUALITY_FUNCTIONS
 from vgi_pysal.lisa import LISA_FUNCTIONS
 from vgi_pysal.regression import REGRESSION_FUNCTIONS
-from vgi_pysal.spatial_weights import WEIGHTS_FUNCTIONS
+from vgi_pysal.spatial_weights import WEIGHTS_FUNCTIONS, weight_transforms_view
 
 log = logging.getLogger(__name__)
 
@@ -99,6 +99,7 @@ _PYSAL_CATALOG = Catalog(
             comment="PySAL spatial datasets, weights, autocorrelation, classification, and regression for SQL",
             tags={"vgi.title": "PySAL Functions", "vgi.example_queries": SCHEMA_EXAMPLE_QUERIES},
             functions=list(_FUNCTIONS),
+            views=[weight_transforms_view()],
         ),
     ],
 )
