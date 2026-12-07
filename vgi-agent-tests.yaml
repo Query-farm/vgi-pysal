@@ -4,6 +4,13 @@
 # The built-in datasets ship inside libpysal and the statistics are seeded, so
 # exact-compare reference_sql is deterministic.
 tasks:
+  - name: row_standardised_transform_aliases
+    reference_sql: >-
+      SELECT input_value, transform_code FROM pysal.main.weight_transforms
+      WHERE transform_code = 'R' ORDER BY input_value
+    success_criteria: >-
+      Uses the transform lookup and returns r and row, each mapped to R.
+    ignore_column_names: true
   - name: mexico_highest_neighbour_gdp
     reference_sql: >-
       WITH m AS (SELECT id, name, pcgdp2000 FROM pysal.main.mexico())

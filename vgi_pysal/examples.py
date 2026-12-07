@@ -80,6 +80,13 @@ SCHEMA_EXAMPLE_QUERIES = json.dumps([{"description": e.description, "sql": e.sql
 AGENT_TEST_TASKS = json.dumps(
     [
         {
+            "name": "row_standardised_transform_aliases",
+            "prompt": (
+                "Find every documented input spelling for the row-standardised weight transform. "
+                "Return the input spelling and its normalized libpysal code, sorted by spelling."
+            ),
+        },
+        {
             "name": "mexico_highest_neighbour_gdp",
             "prompt": (
                 "Using queen-contiguity spatial weights between the Mexican states in the built-in "

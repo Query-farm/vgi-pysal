@@ -86,10 +86,17 @@ def weight_transforms_view() -> View:
             "description": "How the transform changes the weights.",
         },
         tags={
-            "vgi.title": "Weight Transforms",
-            "vgi.category": "weights",
+            "vgi.title": "Weight Normalization Options",
+            "domain": "geospatial",
+            "provider": "PySAL",
             "vgi.doc_llm": doc,
-            "vgi.doc_md": doc,
+            "vgi.doc_md": (
+                "Discover the names accepted by the shared **transform** argument. "
+                "Each row maps an `input_value` to the normalized libpysal `transform_code`; "
+                "the `description` explains how the transform changes the weights.\n\n"
+                "Matching ignores case and surrounding whitespace: `r`, `row`, and ` ROW ` "
+                "all select row-standardised weights. The default is `r`."
+            ),
             "vgi.keywords": json.dumps(["weights", "transform", "aliases", "normalization"]),
             "vgi.example_queries": json.dumps(
                 [
