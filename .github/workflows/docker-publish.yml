@@ -210,6 +210,9 @@ jobs:
 
   merge:
     needs: [build]
+    # The reusable CI job can be skipped after a prior successful run. Override
+    # GitHub's default skip propagation, while still requiring successful builds.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
